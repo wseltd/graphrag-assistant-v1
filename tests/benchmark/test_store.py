@@ -191,5 +191,6 @@ def test_store_result_and_get_result_round_trip() -> None:
 
 
 def test_load_result_raises_file_not_found_for_unknown(tmp_path) -> None:
-    with pytest.raises(FileNotFoundError):
+    with pytest.raises(FileNotFoundError, match="nonexistent-run-id"):
         load_result("nonexistent-run-id", output_dir=str(tmp_path))
+    assert list(tmp_path.iterdir()) == []

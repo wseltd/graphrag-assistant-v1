@@ -1,0 +1,298 @@
+{
+  "run_id": "0fef9b88060c4f52bc1bd6b066a48766",
+  "timestamp": "2026-03-29T12:50:32.585940+00:00",
+  "query_results": [
+    {
+      "query_id": "BQ001",
+      "query": "Who is the nominated contract manager on the buyer side of contract K001, and what is their job title at the buyer company?",
+      "plain_rag": {
+        "accuracy": 0.7647058823529411,
+        "citation_coverage": 1.0,
+        "latency_seconds": 0.013405467965640128
+      },
+      "graph_rag": {
+        "accuracy": 0.4117647058823529,
+        "citation_coverage": 0.0,
+        "latency_seconds": 0.008801351999863982
+      }
+    },
+    {
+      "query_id": "BQ002",
+      "query": "Which company is contracted as the cloud migration consultant to Meridian Holdings Ltd, and in which UK city is it registered?",
+      "plain_rag": {
+        "accuracy": 0.6666666666666666,
+        "citation_coverage": 0.0,
+        "latency_seconds": 0.005911991000175476
+      },
+      "graph_rag": {
+        "accuracy": 0.4666666666666667,
+        "citation_coverage": 0.0,
+        "latency_seconds": 0.006526283919811249
+      }
+    },
+    {
+      "query_id": "BQ003",
+      "query": "How many distinct products does Albrecht und Partner GmbH supply in the product catalogue, and what are their product IDs?",
+      "plain_rag": {
+        "accuracy": 0.14814814814814814,
+        "citation_coverage": 0.0,
+        "latency_seconds": 0.005780993960797787
+      },
+      "graph_rag": {
+        "accuracy": 0.7777777777777778,
+        "citation_coverage": 0.0,
+        "latency_seconds": 0.042957803001627326
+      }
+    },
+    {
+      "query_id": "BQ004",
+      "query": "Which contract connects Thornbridge Consulting Ltd to Vantage Systems Ltd, and who is Thornbridge's nominated contract manager in that agreement?",
+      "plain_rag": {
+        "accuracy": 0.3157894736842105,
+        "citation_coverage": 0.0,
+        "latency_seconds": 0.005543046980164945
+      },
+      "graph_rag": {
+        "accuracy": 0.47368421052631576,
+        "citation_coverage": 0.0,
+        "latency_seconds": 0.025368088972754776
+      }
+    },
+    {
+      "query_id": "BQ005",
+      "query": "Which two companies each have exactly two individuals listed in the people dataset as employees or directors?",
+      "plain_rag": {
+        "accuracy": 0.030303030303030304,
+        "citation_coverage": 0.0,
+        "latency_seconds": 0.005748955998569727
+      },
+      "graph_rag": {
+        "accuracy": 0.09090909090909091,
+        "citation_coverage": 0.0,
+        "latency_seconds": 0.00018923496827483177
+      }
+    },
+    {
+      "query_id": "BQ006",
+      "query": "Who is the Finance Director of the company that engaged Pinnacle Contracts PLC for disaster recovery planning under contract K006?",
+      "plain_rag": {
+        "accuracy": 0.34782608695652173,
+        "citation_coverage": 0.0,
+        "latency_seconds": 0.005142876063473523
+      },
+      "graph_rag": {
+        "accuracy": 0.21739130434782608,
+        "citation_coverage": 0.0,
+        "latency_seconds": 0.020074547035619617
+      }
+    },
+    {
+      "query_id": "BQ007",
+      "query": "Which supplier company provides both a software licence platform and a maintenance assurance programme to the same client under a single contract?",
+      "plain_rag": {
+        "accuracy": 0.36,
+        "citation_coverage": 1.0,
+        "latency_seconds": 0.005712160957045853
+      },
+      "graph_rag": {
+        "accuracy": 0.32,
+        "citation_coverage": 0.0,
+        "latency_seconds": 0.00017634499818086624
+      }
+    },
+    {
+      "query_id": "BQ008",
+      "query": "Which individual appears as the buyer-side contract manager across the greatest number of contracts in the dataset, and how many contracts does that cover?",
+      "plain_rag": {
+        "accuracy": 0.42857142857142855,
+        "citation_coverage": 0.0,
+        "latency_seconds": 0.004647381021641195
+      },
+      "graph_rag": {
+        "accuracy": 0.14285714285714285,
+        "citation_coverage": 0.0,
+        "latency_seconds": 0.00014729099348187447
+      }
+    },
+    {
+      "query_id": "BQ009",
+      "query": "What professional service product does the company that is the consultant in contract K006 supply in the product catalogue?",
+      "plain_rag": {
+        "accuracy": 0.25,
+        "citation_coverage": 0.0,
+        "latency_seconds": 0.004535253043286502
+      },
+      "graph_rag": {
+        "accuracy": 0.3,
+        "citation_coverage": 0.0,
+        "latency_seconds": 0.011536350008100271
+      }
+    },
+    {
+      "query_id": "BQ010",
+      "query": "Which supplier in the product catalogue exclusively supplies Hardware products, with no Software Licences, Professional Services, or Maintenance & Support products in their portfolio?",
+      "plain_rag": {
+        "accuracy": 0.0625,
+        "citation_coverage": 0.0,
+        "latency_seconds": 0.006144279963336885
+      },
+      "graph_rag": {
+        "accuracy": 0.65625,
+        "citation_coverage": 0.0,
+        "latency_seconds": 0.22005601704586297
+      }
+    },
+    {
+      "query_id": "BQ011",
+      "query": "What is the liability cap that Nexus Procurement PLC has agreed to under contract K001 with Meridian Holdings Ltd?",
+      "plain_rag": {
+        "accuracy": 0.8571428571428571,
+        "citation_coverage": 0.5,
+        "latency_seconds": 0.004384947940707207
+      },
+      "graph_rag": {
+        "accuracy": 0.32142857142857145,
+        "citation_coverage": 0.0,
+        "latency_seconds": 0.017519969027489424
+      }
+    },
+    {
+      "query_id": "BQ012",
+      "query": "Under what three specific circumstances can Meridian Holdings Ltd terminate contract K002 with Hartwell Solutions Ltd with immediate effect?",
+      "plain_rag": {
+        "accuracy": 0.8333333333333334,
+        "citation_coverage": 1.0,
+        "latency_seconds": 0.005780813982710242
+      },
+      "graph_rag": {
+        "accuracy": 0.3333333333333333,
+        "citation_coverage": 0.0,
+        "latency_seconds": 0.017126568011008203
+      }
+    },
+    {
+      "query_id": "BQ013",
+      "query": "What service credit can Meridian Holdings Ltd claim if CentroLogic Industrie SA fails to meet Priority 1 incident restoration targets for two consecutive months under contract K004?",
+      "plain_rag": {
+        "accuracy": 0.42424242424242425,
+        "citation_coverage": 0.5,
+        "latency_seconds": 0.007072194013744593
+      },
+      "graph_rag": {
+        "accuracy": 0.5757575757575758,
+        "citation_coverage": 0.0,
+        "latency_seconds": 0.02603814599569887
+      }
+    },
+    {
+      "query_id": "BQ014",
+      "query": "Who owns the deliverables produced solely for Meridian Holdings Ltd under contract K002, and what happens to Hartwell Solutions Ltd's pre-existing intellectual property?",
+      "plain_rag": {
+        "accuracy": 0.5833333333333334,
+        "citation_coverage": 0.5,
+        "latency_seconds": 0.006378032034263015
+      },
+      "graph_rag": {
+        "accuracy": 0.3055555555555556,
+        "citation_coverage": 0.0,
+        "latency_seconds": 0.017657465999945998
+      }
+    },
+    {
+      "query_id": "BQ015",
+      "query": "What are the two instalment amounts and their respective payment triggers for the disaster recovery engagement under contract K006?",
+      "plain_rag": {
+        "accuracy": 0.5172413793103449,
+        "citation_coverage": 0.5,
+        "latency_seconds": 0.005662126000970602
+      },
+      "graph_rag": {
+        "accuracy": 0.13793103448275862,
+        "citation_coverage": 0.0,
+        "latency_seconds": 0.0061921930173411965
+      }
+    },
+    {
+      "query_id": "BQ016",
+      "query": "Does Eurocom Trading SA hold any active procurement or supply contract documented in the dataset?",
+      "plain_rag": {
+        "accuracy": 0.0,
+        "citation_coverage": 0.0,
+        "latency_seconds": 0.005559580982662737
+      },
+      "graph_rag": {
+        "accuracy": 0.47619047619047616,
+        "citation_coverage": 0.0,
+        "latency_seconds": 0.006087455083616078
+      }
+    },
+    {
+      "query_id": "BQ017",
+      "query": "Which contracts involve Lucas Vandermeer's employer, Redstone Technologies LLC, as a buyer or supplier?",
+      "plain_rag": {
+        "accuracy": 0.05,
+        "citation_coverage": 0.0,
+        "latency_seconds": 0.005954444990493357
+      },
+      "graph_rag": {
+        "accuracy": 0.3,
+        "citation_coverage": 0.0,
+        "latency_seconds": 0.012860208982601762
+      }
+    },
+    {
+      "query_id": "BQ018",
+      "query": "What contract governs the procurement of the Data Analytics Platform (PR005) by any buyer in the dataset?",
+      "plain_rag": {
+        "accuracy": 0.08333333333333333,
+        "citation_coverage": 0.0,
+        "latency_seconds": 0.005972351063974202
+      },
+      "graph_rag": {
+        "accuracy": 0.375,
+        "citation_coverage": 0.0,
+        "latency_seconds": 0.005231498973444104
+      }
+    },
+    {
+      "query_id": "BQ019",
+      "query": "Which company registered in Brussels has a direct supply or consultancy relationship documented in any contract in the dataset?",
+      "plain_rag": {
+        "accuracy": 0.14285714285714285,
+        "citation_coverage": 0.0,
+        "latency_seconds": 0.005878511001355946
+      },
+      "graph_rag": {
+        "accuracy": 0.38095238095238093,
+        "citation_coverage": 0.0,
+        "latency_seconds": 0.010886233998462558
+      }
+    },
+    {
+      "query_id": "BQ020",
+      "query": "Is there any contract between Stackfield Digital GmbH and any procurement entity listed in the dataset?",
+      "plain_rag": {
+        "accuracy": 0.16666666666666666,
+        "citation_coverage": 0.0,
+        "latency_seconds": 0.007367467973381281
+      },
+      "graph_rag": {
+        "accuracy": 0.3333333333333333,
+        "citation_coverage": 0.0,
+        "latency_seconds": 0.008792939013801515
+      }
+    }
+  ],
+  "summary": {
+    "plain_rag": {
+      "mean_accuracy": 0.3516330593451191,
+      "mean_citation_coverage": 0.25,
+      "mean_latency": 0.00612914384691976
+    },
+    "graph_rag": {
+      "mean_accuracy": 0.3698391580000579,
+      "mean_citation_coverage": 0.0,
+      "mean_latency": 0.023211299552349372
+    }
+  }
+}

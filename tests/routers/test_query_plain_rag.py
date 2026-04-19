@@ -79,8 +79,9 @@ def test_plain_rag_request_repr() -> None:
 
 
 def test_plain_rag_request_top_k_ge_1() -> None:
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError) as exc_info:
         PlainRagRequest(query="test", top_k=0)
+    assert "top_k" in str(exc_info.value)
 
 
 # ---------------------------------------------------------------------------
@@ -218,7 +219,9 @@ def test_response_retrieval_debug_graph_query_is_none() -> None:
             json={"query": "test"},
             headers={"X-Api-Key": _VALID_KEY},
         )
-    assert resp.json()["retrieval_debug"]["graph_query"] is None
+    debug = resp.json()["retrieval_debug"]
+    assert debug["graph_query"] is None
+    assert debug["chunk_ids"] == ["CL001_c0"]
 
 
 # ---------------------------------------------------------------------------

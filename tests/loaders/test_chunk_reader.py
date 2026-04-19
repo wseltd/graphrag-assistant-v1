@@ -35,6 +35,7 @@ from graphrag_assistant.loaders.chunk_reader import (
     load_chunks,
     load_chunks_to_neo4j,
 )
+from graphrag_assistant.providers.base import EmbeddingProvider
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -147,8 +148,9 @@ def test_load_chunks_empty_file_returns_empty_list(tmp_path) -> None:
 def test_load_chunks_raises_value_error_on_missing_field(tmp_path) -> None:
     bad = {k: v for k, v in _VALID_CHUNK.items() if k != "contract_id"}
     path = _write_jsonl(str(tmp_path / "chunks.jsonl"), [bad])
-    with pytest.raises(ValueError, match="contract_id"):
+    with pytest.raises(ValueError, match="contract_id") as exc_info:
         load_chunks(path)
+    assert "contract_id" in str(exc_info.value)
 
 
 # ---------------------------------------------------------------------------
@@ -160,8 +162,9 @@ def test_load_chunks_raises_value_error_on_invalid_json(tmp_path) -> None:
     path = str(tmp_path / "chunks.jsonl")
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("{not valid json}\n")
-    with pytest.raises(ValueError, match="invalid JSON"):
+    with pytest.raises(ValueError, match="invalid JSON") as exc_info:
         load_chunks(path)
+    assert "invalid JSON" in str(exc_info.value)
 
 
 # ---------------------------------------------------------------------------
@@ -363,7 +366,7 @@ def _count_rel(driver, rel_type: str) -> int:
         return rows[0]["cnt"]
 
 
-class _FixedEmbedder:
+class _FixedEmbedder(EmbeddingProvider):
     """Deterministic embedding stub: returns 4-dim vectors."""
 
     def embed(self, texts: list[str]) -> list[list[float]]:

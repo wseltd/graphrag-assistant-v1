@@ -2,8 +2,8 @@
 
 Pure data definitions — no logic, no internal imports.
 
-GraphFact
----------
+TraversalFact
+-------------
 A single edge fact extracted from a Neo4j traversal result.  Each instance
 represents one relationship between two nodes as returned by a Cypher query.
 
@@ -36,14 +36,14 @@ TemplateKey = tuple[str, str]
 
 
 # ---------------------------------------------------------------------------
-# GraphFact
+# TraversalFact
 # ---------------------------------------------------------------------------
 
 
-class GraphFact(BaseModel):
+class TraversalFact(BaseModel):
     """One directed relationship fact returned by a graph traversal.
 
-    All fields are immutable strings.  GraphFact instances are value objects:
+    All fields are immutable strings.  TraversalFact instances are value objects:
     two facts with identical field values compare equal regardless of identity.
 
     Attributes:
@@ -70,4 +70,4 @@ class GraphFact(BaseModel):
             "target_id=" + repr(self.target_id),
             "target_label=" + repr(self.target_label),
         ])
-        return "GraphFact(" + parts + ")"
+        return "TraversalFact(" + parts + ")"

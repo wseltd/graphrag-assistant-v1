@@ -28,9 +28,24 @@ dev = [
     "pandas>=2.0",
 ]
 
-[tool.setuptools.packages.find]
-where = ["."]
-include = ["graphrag_assistant*"]
+[tool.setuptools]
+packages = [
+    "app",
+    "app.benchmark",
+    "app.ingest",
+    "app.ingestion",
+    "app.log_config",
+    "app.pipelines",
+    "app.retrieval",
+    "app.routers",
+    "app.schemas",
+    "graphrag_assistant",
+    "graphrag_assistant.graph",
+    "graphrag_assistant.ingestion",
+    "graphrag_assistant.loaders",
+    "graphrag_assistant.providers",
+    "graphrag_assistant.seed",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

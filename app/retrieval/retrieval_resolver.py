@@ -87,7 +87,7 @@ _LABEL_QUERY: dict[str, str] = {
 # ---------------------------------------------------------------------------
 
 
-class EntityMatch(BaseModel):
+class RetrievalEntityMatch(BaseModel):
     """A single entity resolved from a candidate string to a graph node.
 
     Attributes:
@@ -105,7 +105,7 @@ class EntityMatch(BaseModel):
 
     def __repr__(self) -> str:
         return (
-            f"EntityMatch("
+            f"RetrievalEntityMatch("
             f"entity_string={self.entity_string!r}, "
             f"node_id={self.node_id!r}, "
             f"node_label={self.node_label!r}, "
@@ -208,7 +208,7 @@ def extract_candidates(query: str) -> list[str]:
 # ---------------------------------------------------------------------------
 
 
-def _match_candidate(session: Session, candidate: str) -> list[EntityMatch]:
+def _match_candidate(session: Session, candidate: str) -> list[RetrievalEntityMatch]:
     """Query every node label for *candidate* using CONTAINS.
 
     All matching nodes across all labels are returned.  The caller is
@@ -225,7 +225,7 @@ def _match_candidate(session: Session, candidate: str) -> list[EntityMatch]:
     Returns:
         List of EntityMatch objects (may be empty).
     """
-    matches: list[EntityMatch] = []
+    matches: list[RetrievalEntityMatch] = []
     score = float(len(candidate))
     for label in _LABELS:
         cypher = _LABEL_QUERY[label]
@@ -235,7 +235,7 @@ def _match_candidate(session: Session, candidate: str) -> list[EntityMatch]:
             if node_id is None:
                 continue
             matches.append(
-                EntityMatch(
+                RetrievalEntityMatch(
                     entity_string=candidate,
                     node_id=str(node_id),
                     node_label=label,
@@ -245,7 +245,7 @@ def _match_candidate(session: Session, candidate: str) -> list[EntityMatch]:
     return matches
 
 
-def resolve_entities(query: str, session: Session) -> list[EntityMatch]:
+def resolve_entities(query: str, session: Session) -> list[RetrievalEntityMatch]:
     """Extract entities from *query* and resolve them to Neo4j node IDs.
 
     Steps:
@@ -266,7 +266,7 @@ def resolve_entities(query: str, session: Session) -> list[EntityMatch]:
     """
     start = time.monotonic()
     candidates = extract_candidates(query)
-    all_matches: list[EntityMatch] = []
+    all_matches: list[RetrievalEntityMatch] = []
     for candidate in candidates:
         all_matches.extend(_match_candidate(session, candidate))
     elapsed_ms = (time.monotonic() - start) * 1000.0

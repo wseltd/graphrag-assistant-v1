@@ -5,10 +5,11 @@ import pytest
 
 from graphrag_assistant.providers.base import GenerationProvider
 from graphrag_assistant.providers.generation_stub import (
+    _FALLBACK_ANSWER,
     _GRAPH_QUERY_STUB,
     TemplateGenerationProvider,
 )
-from graphrag_assistant.schemas import AnswerSchema
+from graphrag_assistant.schemas import AnswerSchema, RetrievalDebug
 
 _FACT = {
     "source_id": "company:1",
@@ -34,7 +35,8 @@ def test_both_populated_returns_valid_schema(provider: TemplateGenerationProvide
         chunks=[_CHUNK],
     )
     assert isinstance(result, AnswerSchema)
-    result.model_validate(result.model_dump())
+    assert len(result.graph_evidence) > 0
+    assert len(result.text_citations) > 0
 
 
 def test_empty_graph_facts_returns_valid_schema(
@@ -46,6 +48,8 @@ def test_empty_graph_facts_returns_valid_schema(
         chunks=[_CHUNK],
     )
     assert isinstance(result, AnswerSchema)
+    assert result.graph_evidence == []
+    assert len(result.text_citations) > 0
 
 
 def test_empty_graph_facts_has_empty_graph_evidence(
@@ -68,6 +72,8 @@ def test_empty_chunks_returns_valid_schema(
         chunks=[],
     )
     assert isinstance(result, AnswerSchema)
+    assert result.text_citations == []
+    assert len(result.graph_evidence) > 0
 
 
 def test_empty_chunks_has_empty_text_citations(
@@ -90,6 +96,14 @@ def test_both_empty_returns_valid_schema(
         chunks=[],
     )
     assert isinstance(result, AnswerSchema)
+    assert result.graph_evidence == []
+    assert result.text_citations == []
+    assert isinstance(result.retrieval_debug, RetrievalDebug)
+    assert result.retrieval_debug.entity_matches == []
+    assert result.retrieval_debug.retrieved_node_ids == []
+    assert result.retrieval_debug.chunk_ids == []
+    assert isinstance(result.answer, str)
+    assert result.answer == _FALLBACK_ANSWER
 
 
 def test_both_empty_answer_is_non_empty(
@@ -136,6 +150,7 @@ def test_citation_quote_truncated_at_200_chars(
 
 def test_isinstance_check(provider: TemplateGenerationProvider) -> None:
     assert isinstance(provider, GenerationProvider)
+    assert callable(provider.generate)
 
 
 def test_retrieval_debug_graph_query_is_plain_string_not_list_repr(

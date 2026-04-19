@@ -69,13 +69,17 @@ def _populated_debug(cypher: str = "MATCH (n) RETURN n") -> RetrievalDebug:
 
 
 def test_query_request_rejects_empty_string() -> None:
-    with pytest.raises(ValidationError):
+    with pytest.raises(ValidationError) as exc_info:
         QueryRequest(question="")
+    assert exc_info.value.error_count() >= 1
+    assert any(e["loc"] == ("question",) for e in exc_info.value.errors())
 
 
 def test_query_request_rejects_missing_question() -> None:
-    with pytest.raises(ValidationError):
+    with pytest.raises(ValidationError) as exc_info:
         QueryRequest()  # type: ignore[call-arg]
+    assert exc_info.value.error_count() >= 1
+    assert any(e["loc"] == ("question",) for e in exc_info.value.errors())
 
 
 # ---------------------------------------------------------------------------

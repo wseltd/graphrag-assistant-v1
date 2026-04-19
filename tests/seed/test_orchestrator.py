@@ -61,10 +61,22 @@ def test_seed_with_reset_calls_reset_graph_first() -> None:
     order: list[str] = []
     mock_driver = MagicMock()
 
+    def _base(d: object) -> dict[str, int]:
+        order.append("base")
+        return _ZERO
+
+    def _contracts(d: object) -> dict[str, int]:
+        order.append("contracts")
+        return _ZERO
+
+    def _chunks(d: object) -> dict[str, int]:
+        order.append("chunks")
+        return _ZERO
+
     with patch(_P_RESET, side_effect=lambda d: order.append("reset")), \
-         patch(_P_BASE, side_effect=lambda d: order.append("base") or _ZERO), \
-         patch(_P_CONTRACTS, side_effect=lambda d: order.append("contracts") or _ZERO), \
-         patch(_P_CHUNKS, side_effect=lambda d: order.append("chunks") or _ZERO):
+         patch(_P_BASE, side_effect=_base), \
+         patch(_P_CONTRACTS, side_effect=_contracts), \
+         patch(_P_CHUNKS, side_effect=_chunks):
         seed(mock_driver, reset=True)
 
     assert order[0] == "reset", f"reset_graph must run before loaders; got {order!r}"
@@ -80,10 +92,22 @@ def test_seed_loader_order_is_fixed() -> None:
     order: list[str] = []
     mock_driver = MagicMock()
 
+    def _base(d: object) -> dict[str, int]:
+        order.append("base")
+        return _ZERO
+
+    def _contracts(d: object) -> dict[str, int]:
+        order.append("contracts")
+        return _ZERO
+
+    def _chunks(d: object) -> dict[str, int]:
+        order.append("chunks")
+        return _ZERO
+
     with patch(_P_RESET), \
-         patch(_P_BASE, side_effect=lambda d: order.append("base") or _ZERO), \
-         patch(_P_CONTRACTS, side_effect=lambda d: order.append("contracts") or _ZERO), \
-         patch(_P_CHUNKS, side_effect=lambda d: order.append("chunks") or _ZERO):
+         patch(_P_BASE, side_effect=_base), \
+         patch(_P_CONTRACTS, side_effect=_contracts), \
+         patch(_P_CHUNKS, side_effect=_chunks):
         seed(mock_driver)
 
     assert order == ["base", "contracts", "chunks"], (
@@ -155,9 +179,10 @@ def test_seed_base_loader_failure_propagates() -> None:
          patch(_P_BASE, side_effect=RuntimeError("base failed")), \
          patch(_P_CONTRACTS, return_value=_ZERO) as mock_contracts, \
          patch(_P_CHUNKS, return_value=_ZERO) as mock_chunks:
-        with pytest.raises(RuntimeError, match="base failed"):
+        with pytest.raises(RuntimeError, match="base failed") as exc_info:
             seed(mock_driver)
 
+    assert "base failed" in str(exc_info.value)
     mock_contracts.assert_not_called()
     mock_chunks.assert_not_called()
 
@@ -174,9 +199,10 @@ def test_seed_contracts_loader_failure_propagates() -> None:
          patch(_P_BASE, return_value=_ZERO), \
          patch(_P_CONTRACTS, side_effect=RuntimeError("contracts failed")), \
          patch(_P_CHUNKS, return_value=_ZERO) as mock_chunks:
-        with pytest.raises(RuntimeError, match="contracts failed"):
+        with pytest.raises(RuntimeError, match="contracts failed") as exc_info:
             seed(mock_driver)
 
+    assert "contracts failed" in str(exc_info.value)
     mock_chunks.assert_not_called()
 
 
@@ -192,8 +218,10 @@ def test_seed_chunks_loader_failure_propagates() -> None:
          patch(_P_BASE, return_value=_ZERO), \
          patch(_P_CONTRACTS, return_value=_ZERO), \
          patch(_P_CHUNKS, side_effect=RuntimeError("chunks failed")):
-        with pytest.raises(RuntimeError, match="chunks failed"):
+        with pytest.raises(RuntimeError, match="chunks failed") as exc_info:
             seed(mock_driver)
+
+    assert "chunks failed" in str(exc_info.value)
 
 
 # ---------------------------------------------------------------------------

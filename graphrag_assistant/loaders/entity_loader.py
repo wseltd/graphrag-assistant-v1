@@ -1,7 +1,7 @@
 """Entity node loader: reads Company, Person, Address, Product CSVs and
 MERGEs all nodes into Neo4j.
 
-Public API: load_entities(driver) -> LoadResult
+Public API: load_entities(driver) -> NodeLoadResult
 
 Design decisions
 ----------------
@@ -88,7 +88,7 @@ _MERGE_PRODUCT = (
 
 
 @dataclass
-class LoadResult:
+class NodeLoadResult:
     nodes_created: int
     nodes_merged: int
     constraints_ensured: int
@@ -170,7 +170,7 @@ def _run_merge(driver: Driver, cypher: str, rows: list[dict[str, Any]]) -> int:
 # ---------------------------------------------------------------------------
 
 
-def load_entities(driver: Driver) -> LoadResult:
+def load_entities(driver: Driver) -> NodeLoadResult:
     """Load Company, Person, Address, and Product nodes from data/raw/ CSVs.
 
     Safe to call multiple times — MERGE is idempotent and constraints are
@@ -208,7 +208,7 @@ def load_entities(driver: Driver) -> LoadResult:
         nodes_created += _run_merge(driver, cypher, rows)
         total_rows += len(rows)
 
-    return LoadResult(
+    return NodeLoadResult(
         nodes_created=nodes_created,
         nodes_merged=total_rows - nodes_created,
         constraints_ensured=len(_CONSTRAINT_STMTS),

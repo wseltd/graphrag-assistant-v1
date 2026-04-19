@@ -23,26 +23,30 @@ from graphrag_assistant.schemas import AnswerSchema, RetrievalDebug
 
 
 def test_embedding_provider_not_instantiable() -> None:
-    with pytest.raises(TypeError):
+    with pytest.raises(TypeError, match="abstract") as exc_info:
         EmbeddingProvider()  # type: ignore[abstract]
+    assert "embed" in str(exc_info.value)
 
 
 def test_generation_provider_not_instantiable() -> None:
-    with pytest.raises(TypeError):
+    with pytest.raises(TypeError, match="abstract") as exc_info:
         GenerationProvider()  # type: ignore[abstract]
+    assert "generate" in str(exc_info.value)
 
 
 def test_vector_provider_not_instantiable() -> None:
-    with pytest.raises(TypeError):
+    with pytest.raises(TypeError, match="abstract") as exc_info:
         VectorProvider()  # type: ignore[abstract]
+    assert "search" in str(exc_info.value)
 
 
 def test_partial_subclass_raises_type_error() -> None:
     class _Partial(EmbeddingProvider):
         pass  # embed is not implemented
 
-    with pytest.raises(TypeError):
+    with pytest.raises(TypeError, match="abstract") as exc_info:
         _Partial()  # type: ignore[abstract]
+    assert "embed" in str(exc_info.value)
 
 
 def test_complete_subclass_instantiates() -> None:
@@ -79,7 +83,19 @@ def test_complete_subclass_instantiates() -> None:
             return []
 
     instance = _Complete()
-    assert instance is not None
+    assert isinstance(instance, EmbeddingProvider)
+    assert isinstance(instance, GenerationProvider)
+    assert isinstance(instance, VectorProvider)
+
+    embeddings = instance.embed(["hello"])
+    assert embeddings == []
+
+    answer = instance.generate(prompt="q", graph_facts=[], chunks=[])
+    assert answer.answer == ""
+    assert answer.mode == "plain_rag"
+
+    results = instance.search(vector=[0.0], top_k=1, node_ids=None)
+    assert results == []
 
 
 def test_vector_provider_search_has_node_ids_param() -> None:

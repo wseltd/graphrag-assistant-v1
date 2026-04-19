@@ -39,12 +39,12 @@ from app.pipelines.entity_resolver import (
     resolve_entities,
 )
 from app.retrieval.constrained_retriever import (
-    ChunkResult,
+    VectorChunkResult,
     ConstrainedRetrievalResult,
     retrieve_chunks,
 )
 from app.retrieval.cypher_templates import lookup_facts
-from app.retrieval.graph_traverser_types import GraphFact
+from app.retrieval.graph_traverser_types import TraversalFact
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -227,7 +227,7 @@ class TestGraphSingleHopPath:
         facts = lookup_facts(session, "Person", "Company", ids=[10], hop=1)
         assert len(facts) == 1
         fact = facts[0]
-        assert isinstance(fact, GraphFact)
+        assert isinstance(fact, TraversalFact)
         assert fact.source_id == "10"
         assert fact.rel_type == "DIRECTOR_OF"
         assert fact.target_id == "20"
@@ -256,7 +256,7 @@ class TestGraphTwoHopPath:
         ]
         facts = lookup_facts(session, "Person", "Company", ids=[1], hop=2)
         assert len(facts) == 2
-        assert all(isinstance(f, GraphFact) for f in facts)
+        assert all(isinstance(f, TraversalFact) for f in facts)
         cypher_used = session.run.call_args[0][0]
         assert "UNWIND relationships(p)" in cypher_used
 
@@ -308,7 +308,7 @@ class TestConstrainedFiltered:
         assert isinstance(result, ConstrainedRetrievalResult)
         assert result.graph_constrained is True
         assert "CL001_c0" in result.retrieved_chunk_ids
-        assert all(isinstance(c, ChunkResult) for c in result.chunks)
+        assert all(isinstance(c, VectorChunkResult) for c in result.chunks)
 
 
 class TestConstrainedFallback:

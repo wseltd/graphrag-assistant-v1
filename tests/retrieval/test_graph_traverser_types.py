@@ -21,8 +21,8 @@ from pydantic import ValidationError
 import app.retrieval.graph_traverser_types as _mod
 from app.retrieval.graph_traverser_types import (
     CypherTemplate,
-    GraphFact,
     TemplateKey,
+    TraversalFact as GraphFact,
 )
 
 # ---------------------------------------------------------------------------
@@ -74,6 +74,7 @@ class TestGraphFactFields:
         assert isinstance(fact.rel_type, str)
         assert isinstance(fact.target_id, str)
         assert isinstance(fact.target_label, str)
+        assert all(getattr(fact, f) for f in ("source_id", "source_label", "rel_type", "target_id", "target_label"))
 
     def test_different_relationship_types_stored(self) -> None:
         for rel in ("DIRECTOR_OF", "PARTY_TO", "SUPPLIES", "FROM_CONTRACT", "HAS_CLAUSE"):
@@ -127,7 +128,7 @@ class TestGraphFactEquality:
 
 class TestGraphFactRepr:
     def test_repr_contains_class_name(self) -> None:
-        assert repr(_make_fact()).startswith("GraphFact(")
+        assert repr(_make_fact()).startswith("TraversalFact(")
 
     def test_repr_contains_source_id(self) -> None:
         fact = _make_fact(source_id="p-007")
@@ -164,16 +165,19 @@ class TestGraphFactImmutability:
         fact = _make_fact()
         with pytest.raises(ValidationError):
             fact.source_id = "mutated"  # type: ignore[misc]
+        assert fact.source_id == "p-001"
 
     def test_cannot_set_rel_type(self) -> None:
         fact = _make_fact()
         with pytest.raises(ValidationError):
             fact.rel_type = "mutated"  # type: ignore[misc]
+        assert fact.rel_type == "DIRECTOR_OF"
 
     def test_cannot_set_target_id(self) -> None:
         fact = _make_fact()
         with pytest.raises(ValidationError):
             fact.target_id = "mutated"  # type: ignore[misc]
+        assert fact.target_id == "c-001"
 
 
 # ---------------------------------------------------------------------------
@@ -183,7 +187,7 @@ class TestGraphFactImmutability:
 
 class TestGraphFactValidation:
     def test_missing_field_raises(self) -> None:
-        with pytest.raises(ValidationError):
+        with pytest.raises(ValidationError) as exc_info:
             GraphFact(  # type: ignore[call-arg]
                 source_id="p-001",
                 source_label="Person",
@@ -191,6 +195,7 @@ class TestGraphFactValidation:
                 target_id="c-001",
                 # target_label omitted
             )
+        assert any(err["loc"] == ("target_label",) for err in exc_info.value.errors())
 
     def test_extra_field_ignored_or_raises(self) -> None:
         # Pydantic v2 default ignores extra fields; frozen model still valid.
@@ -213,6 +218,7 @@ class TestTypeAliases:
     def test_cypher_template_is_str_alias(self) -> None:
         t: CypherTemplate = "MATCH (n) RETURN n"
         assert isinstance(t, str)
+        assert t == "MATCH (n) RETURN n"
 
     def test_template_key_is_tuple_alias(self) -> None:
         k: TemplateKey = ("Person", "DIRECTOR_OF")
@@ -222,9 +228,11 @@ class TestTypeAliases:
 
     def test_cypher_template_exported(self) -> None:
         assert hasattr(_mod, "CypherTemplate")
+        assert _mod.CypherTemplate is str
 
     def test_template_key_exported(self) -> None:
         assert hasattr(_mod, "TemplateKey")
+        assert _mod.TemplateKey == tuple[str, str]
 
 
 # ---------------------------------------------------------------------------

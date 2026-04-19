@@ -123,6 +123,8 @@ class TestIsolatedNodeTraversal:
         session.run.return_value = []
         result = traverse_from_anchors(["ANY_ID"], session)
         assert isinstance(result, GraphTraversalResult)
+        assert result.triples == []
+        assert result.chunk_ids == []
 
 
 # ---------------------------------------------------------------------------
