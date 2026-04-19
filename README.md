@@ -92,7 +92,7 @@ inbound DIRECTOR_OF edges from each co-party to their directors.
 
 ```json
 {
-  "answer": "Query: Who directs the suppliers to Meridian Holdings?\nGraph context:\n  Meridian Holdings --[PARTY_TO]--> K001\n  Meridian Holdings --[PARTY_TO]--> K002\n  Nexus Procurement --[PARTY_TO]--> K001\n  Hartwell Solutions --[PARTY_TO]--> K002\n  Victoria Walsh --[DIRECTOR_OF]--> Nexus Procurement\n  ...\nSupporting text:\n  [K001:0] Perpetual non-exclusive non-transferable licence...",
+  "answer": "Graph evidence:\n  Meridian Holdings --[PARTY_TO]--> K001\n  Meridian Holdings --[PARTY_TO]--> K002\n  Nexus Procurement --[PARTY_TO]--> K001\n  Hartwell Solutions --[PARTY_TO]--> K002\n  Victoria Walsh --[DIRECTOR_OF]--> Nexus Procurement\n  ...\nSupporting text:\n  [K001:0] Perpetual non-exclusive non-transferable licence...",
   "graph_evidence": [
     {"source_id": "Meridian Holdings", "target_id": "K001", "label": "PARTY_TO"},
     {"source_id": "Victoria Walsh",    "target_id": "Nexus Procurement", "label": "DIRECTOR_OF"}
@@ -101,6 +101,7 @@ inbound DIRECTOR_OF edges from each co-party to their directors.
     {"doc_id": "K001", "chunk_id": "K001:0", "quote": "Perpetual non-exclusive non-transferable licence..."}
   ],
   "retrieval_debug": {
+    "graph_query": "GRAPH_TRAVERSAL_2HOP",
     "entity_matches": ["C001"],
     "retrieved_node_ids": ["C001"],
     "chunk_ids": ["K001:0", "K001:1"],
@@ -118,7 +119,8 @@ returns only chunks linked to K001.
 
 ## Authentication
 
-All `/query/*` and `/benchmark/*` endpoints require an `X-Api-Key` header:
+All `/query/*`, `/benchmark/*`, and `/api/v1/ingest/*` endpoints require an
+`X-Api-Key` header:
 
 ```bash
 -H "X-Api-Key: dev-key-change-in-prod"
@@ -132,11 +134,17 @@ default. `/health` and `/seed` are unauthenticated.
 Two-stage resolver:
 
 1. **Candidate extraction** — capitalised-run tokenisation scans the query for noun
-   phrases (e.g. "Meridian Holdings Ltd", "K001", "Victoria Walsh").
-2. **Graph lookup** — each candidate runs a bidirectional CONTAINS query against
-   Company, Person, and Product nodes so that "Meridian Holdings" matches the stored
-   name "Meridian Holdings" even when the query appends "Ltd". Contract nodes are
-   matched on both `title` and `contract_id`.
+   phrases (e.g. "Meridian Holdings Ltd", "K001", "Victoria Walsh"). Quoted phrases
+   are extracted intact.
+2. **Graph lookup** — each candidate runs a per-label Cypher query against six
+   node types:
+   - **Company**, **Person**, **Product** — forward `CONTAINS` against the `name`
+     field (the stored name must contain the candidate).
+   - **Contract** — forward `CONTAINS` against `title`; the matched `contract_id`
+     is returned as the node key.
+   - **Clause** — exact `clause_id` match, or bidirectional `CONTAINS` against
+     `clause_type`.
+   - **Address** — bidirectional `CONTAINS` against `city`.
 
 ## Benchmark Design
 
@@ -162,8 +170,11 @@ Run via `POST /benchmark/run`; retrieve results via `GET /benchmark/results/{run
 - Entity extraction is keyword-based; highly abbreviated or hyphenated names reduce
   recall.
 - Neo4j runs as a single instance with no replication, clustering, or backup.
-- Ingestion is batch-only; there is no incremental update path. Re-run `POST /seed`
-  to reload data after changes.
+- `POST /seed` performs a full bulk reload for the demo fixture.
+  `POST /api/v1/ingest/contracts` accepts one or more contract files and writes
+  them idempotently via MERGE semantics keyed on `contract_id` and `chunk_id`
+  (re-posting the same file yields zero-count results), so incremental updates
+  are supported for contracts but not yet for the wider domain graph.
 - Synchronous request handling is adequate for single-user demo workloads; concurrent
   load requires an async refactor.
 

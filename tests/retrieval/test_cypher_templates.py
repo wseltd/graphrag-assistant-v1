@@ -23,7 +23,7 @@ import pytest
 
 import app.retrieval.cypher_templates as _mod
 from app.retrieval.cypher_templates import TEMPLATES, lookup_facts
-from app.retrieval.graph_traverser_types import GraphFact
+from app.retrieval.graph_traverser_types import TraversalFact
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -55,6 +55,7 @@ def _1hop(key: tuple[str, str]) -> str:
 class TestTemplatesStructure:
     def test_templates_is_a_dict(self) -> None:
         assert isinstance(TEMPLATES, dict)
+        assert TEMPLATES
 
     def test_eight_keys(self) -> None:
         assert len(TEMPLATES) == 8
@@ -292,6 +293,7 @@ class TestEmptyInput:
         session = MagicMock()
         result = lookup_facts(session, "Company", "Contract", [])
         assert isinstance(result, list)
+        assert result == []
 
     def test_empty_ids_contract_clause_no_db_call(self) -> None:
         session = MagicMock()
@@ -406,7 +408,7 @@ class TestLookupFacts:
         session.run.return_value = [self._make_mock_row()]
         result = lookup_facts(session, "Person", "Company", [10])
         assert len(result) == 1
-        assert isinstance(result[0], GraphFact)
+        assert isinstance(result[0], TraversalFact)
 
     def test_graph_fact_fields_populated(self) -> None:
         session = MagicMock()
@@ -462,12 +464,13 @@ class TestLookupFacts:
         session = MagicMock()
         with pytest.raises(KeyError):
             lookup_facts(session, "UnknownLabel", "AnotherLabel", [1])
+        assert session.run.call_count == 0
 
     def test_invalid_hop_raises_index_error(self) -> None:
         session = MagicMock()
-        session.run.return_value = []
         with pytest.raises(IndexError):
             lookup_facts(session, "Person", "Company", [1], hop=4)
+        assert session.run.call_count == 0
 
 
 # ---------------------------------------------------------------------------

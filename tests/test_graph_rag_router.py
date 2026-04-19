@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock, patch
 
+import httpx
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -75,7 +76,7 @@ def _make_graph_answer() -> AnswerSchema:
 # ---------------------------------------------------------------------------
 
 
-def _call_plain_rag() -> object:
+def _call_plain_rag() -> httpx.Response:
     """POST /query/plain-rag with mocked PlainRagPipeline."""
     answer = _make_plain_rag_answer()
     with patch("app.routers.plain_rag_router.PlainRagPipeline") as cls:
@@ -93,7 +94,7 @@ def _call_plain_rag() -> object:
         )
 
 
-def _call_graph_rag() -> object:
+def _call_graph_rag() -> httpx.Response:
     """POST /query/graph-rag with mocked pipeline stages."""
     matches = [
         EntityMatch(node_id="C001", label="Company", name="Acme", score=1.0)
@@ -170,11 +171,13 @@ def test_plain_rag_debug_has_graph_query_key() -> None:
 def test_plain_rag_debug_chunk_ids_is_list() -> None:
     resp = _call_plain_rag()
     assert isinstance(resp.json()["retrieval_debug"]["chunk_ids"], list)
+    assert resp.json()["retrieval_debug"]["chunk_ids"] == ["CL001_c0"]
 
 
 def test_plain_rag_debug_timings_is_dict() -> None:
     resp = _call_plain_rag()
     assert isinstance(resp.json()["retrieval_debug"]["timings"], dict)
+    assert "embed_ms" in resp.json()["retrieval_debug"]["timings"]
 
 
 # ---------------------------------------------------------------------------
@@ -197,6 +200,7 @@ def test_graph_rag_debug_graph_query_is_non_null() -> None:
     gq = resp.json()["retrieval_debug"]["graph_query"]
     assert gq is not None
     assert isinstance(gq, str)
+    assert gq == "GRAPH_TRAVERSAL_2HOP"
 
 
 def test_graph_rag_debug_timings_contains_keys() -> None:

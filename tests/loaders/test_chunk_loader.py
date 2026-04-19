@@ -303,13 +303,17 @@ def test_call_order_nodes_before_edges(tmp_path) -> None:
 def test_empty_file_makes_no_writer_calls(tmp_path) -> None:
     path = str(tmp_path / "empty.jsonl")
     (tmp_path / "empty.jsonl").write_text("", encoding="utf-8")
-    embed_calls: list = []
+    embed_calls: list[list[str]] = []
+
+    def _stub_embed(t: list[str]) -> list[list[float]]:
+        embed_calls.append(t)
+        return []
 
     with patch(f"{_MOD}.write_chunk_nodes") as mock_nodes, \
          patch(f"{_MOD}.write_chunk_contract_edges") as mock_contract, \
          patch(f"{_MOD}.write_chunk_company_edges") as mock_company, \
          patch(f"{_MOD}.write_related_to_edges") as mock_related:
-        load_chunks_to_graph(path, lambda t: (embed_calls.append(t) or []), _make_session())
+        load_chunks_to_graph(path, _stub_embed, _make_session())
 
     assert embed_calls == [], "embed_fn must not be called for an empty file"
     mock_nodes.assert_not_called()

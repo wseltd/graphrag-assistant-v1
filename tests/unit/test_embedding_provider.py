@@ -151,6 +151,7 @@ def test_isinstance_check_passes(mock_st: MagicMock) -> None:
     mock_st.return_value = MagicMock()
     provider = SentenceTransformerProvider("all-MiniLM-L6-v2")
     assert isinstance(provider, EmbeddingProvider)
+    assert mock_st.call_count == 1
 
 
 @patch(_ST_PATH)
@@ -158,3 +159,4 @@ def test_invalid_model_name_raises_on_init(mock_st: MagicMock) -> None:
     mock_st.side_effect = OSError("model not found: does-not-exist-xyzzy")
     with pytest.raises(OSError):
         SentenceTransformerProvider("does-not-exist-xyzzy")
+    assert mock_st.call_count == 1

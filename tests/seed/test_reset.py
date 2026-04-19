@@ -135,8 +135,10 @@ def test_driver_error_propagates() -> None:
     mock_driver.session.return_value.__enter__.return_value = mock_session
     mock_driver.session.return_value.__exit__.return_value = False
 
-    with pytest.raises(RuntimeError, match="connection refused"):
+    with pytest.raises(RuntimeError, match="connection refused") as exc_info:
         reset_graph(mock_driver)
+
+    assert "connection refused" in str(exc_info.value)
 
 
 # ---------------------------------------------------------------------------
@@ -146,8 +148,13 @@ def test_driver_error_propagates() -> None:
 
 def test_returns_none() -> None:
     driver = _make_driver([0])
-    result = reset_graph(driver)
+    result = reset_graph(driver)  # type: ignore[func-returns-value]
     assert result is None
+    # Post-checks: guard against a silent no-op by verifying the driver was
+    # actually exercised — session opened and the batch-delete Cypher issued.
+    assert driver.session.call_count >= 1
+    session = driver.session.return_value.__enter__.return_value
+    session.run.assert_any_call(_BATCH_DELETE_CYPHER)
 
 
 # ---------------------------------------------------------------------------

@@ -149,5 +149,7 @@ def test_missing_text_property_raises_provider_error() -> None:
     _wire_session(mock_driver, [incomplete])
     provider = _make_provider(mock_driver)
 
-    with pytest.raises(ProviderError):
+    with pytest.raises(ProviderError) as exc_info:
         provider.query(_EMB, k=1)
+
+    assert "text" in str(exc_info.value).lower()

@@ -56,6 +56,7 @@ def test_run_query_returns_list(client: Neo4jClient, mock_driver: MagicMock) -> 
     result = client.run_query("MATCH (n) RETURN n")
 
     assert isinstance(result, list)
+    assert result == []
 
 
 def test_run_query_passes_parameters_to_session(
@@ -176,5 +177,6 @@ def test_bootstrap_creates_missing_index(client: Neo4jClient) -> None:
 def test_bootstrap_schema_reraises_other_client_errors(client: Neo4jClient) -> None:
     other_exc = ClientError({"code": "Neo.ClientError.Other.SomethingElse", "message": "boom"})
     with patch.object(client, "run_write", side_effect=other_exc):
-        with pytest.raises(ClientError):
+        with pytest.raises(ClientError) as exc_info:
             client.bootstrap_schema()
+    assert exc_info.value is other_exc

@@ -26,14 +26,14 @@ target_label  — labels(tgt)[0]        first label of the target node
 lookup_facts
 ------------
 Convenience wrapper: looks up the template for (source_label, target_label),
-executes it at the requested hop depth, and returns a list[GraphFact].
+executes it at the requested hop depth, and returns a list[TraversalFact].
 Returns an empty list immediately when *ids* is empty — no DB call is made.
 """
 from __future__ import annotations
 
 from typing import Any
 
-from app.retrieval.graph_traverser_types import CypherTemplate, GraphFact
+from app.retrieval.graph_traverser_types import CypherTemplate, TraversalFact
 
 # ---------------------------------------------------------------------------
 # Shared RETURN clauses (string constants — no f-strings, no interpolation)
@@ -309,7 +309,7 @@ def lookup_facts(
     ids: list[int],
     *,
     hop: int = 1,
-) -> list[GraphFact]:
+) -> list[TraversalFact]:
     """Execute the template for (source_label, target_label) at *hop* depth.
 
     Parameters
@@ -328,8 +328,8 @@ def lookup_facts(
 
     Returns
     -------
-    list[GraphFact]
-        One ``GraphFact`` per row returned by the Cypher template.
+    list[TraversalFact]
+        One ``TraversalFact`` per row returned by the Cypher template.
 
     Raises
     ------
@@ -343,7 +343,7 @@ def lookup_facts(
     template = TEMPLATES[(source_label, target_label)][hop - 1]
     rows = session.run(template, {"ids": ids})
     return [
-        GraphFact(
+        TraversalFact(
             source_id=row["source_id"],
             source_label=row["source_label"],
             rel_type=row["rel_type"],

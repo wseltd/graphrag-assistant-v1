@@ -17,7 +17,7 @@ import pytest
 from neo4j import GraphDatabase
 
 from app.retrieval.retrieval_resolver import (
-    EntityMatch,
+    RetrievalEntityMatch,
     extract_candidates,
     resolve_entities,
 )
@@ -233,7 +233,7 @@ def test_quoted_entity_extracted_as_single_candidate_string() -> None:
 
 
 def test_entity_match_pydantic_fields() -> None:
-    m = EntityMatch(
+    m = RetrievalEntityMatch(
         entity_string="Acme", node_id="C001", node_label="Company", score=4.0
     )
     assert m.entity_string == "Acme"
@@ -243,11 +243,11 @@ def test_entity_match_pydantic_fields() -> None:
 
 
 def test_entity_match_repr_contains_node_id() -> None:
-    m = EntityMatch(
+    m = RetrievalEntityMatch(
         entity_string="Acme", node_id="C001", node_label="Company", score=4.0
     )
     r = repr(m)
-    assert "EntityMatch" in r
+    assert "RetrievalEntityMatch" in r
     assert "C001" in r
 
 
@@ -260,7 +260,7 @@ def test_resolve_entities_empty_query_returns_empty_list() -> None:
 
 
 def test_none_node_id_in_record_is_skipped() -> None:
-    """Records with node_id=None must not produce an EntityMatch."""
+    """Records with node_id=None must not produce an RetrievalEntityMatch."""
     session = _make_session(
         {
             "Company": [{"node_id": None}, {"node_id": "C001"}],

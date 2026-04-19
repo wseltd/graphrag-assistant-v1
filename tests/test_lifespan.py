@@ -77,9 +77,10 @@ class TestLifespanStartupFailure:
         with patch("app.lifespan.Neo4jClient", return_value=mock_client):
             with patch("app.lifespan.SentenceTransformerProvider"):
                 app = _make_app()
-                with pytest.raises(RuntimeError, match="Neo4j unreachable at startup"):
+                with pytest.raises(RuntimeError) as exc_info:
                     with TestClient(app):
                         pass
+                assert "Neo4j unreachable at startup" in str(exc_info.value)
 
     def test_runtime_error_message_contains_original_exception_text(self):
         mock_client = MagicMock()

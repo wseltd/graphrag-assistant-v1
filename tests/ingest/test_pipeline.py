@@ -24,6 +24,7 @@ import pytest
 from neo4j import GraphDatabase
 
 from app.ingest.pipeline import ingest_contract
+from graphrag_assistant.providers.base import EmbeddingProvider
 
 # ---------------------------------------------------------------------------
 # Shared constants
@@ -112,9 +113,10 @@ def test_empty_raw_text_raises_value_error() -> None:
     session = MagicMock()
     embedder = MagicMock()
 
-    with pytest.raises(ValueError, match="empty"):
+    with pytest.raises(ValueError, match="empty") as exc_info:
         ingest_contract("ct_empty", "", session, embedder)
 
+    assert "empty" in str(exc_info.value).lower()
     session.run.assert_not_called()
     embedder.embed.assert_not_called()
 
@@ -124,9 +126,10 @@ def test_whitespace_only_raises_value_error() -> None:
     session = MagicMock()
     embedder = MagicMock()
 
-    with pytest.raises(ValueError, match="empty"):
+    with pytest.raises(ValueError, match="empty") as exc_info:
         ingest_contract("ct_ws", "   \n\t  ", session, embedder)
 
+    assert "empty" in str(exc_info.value).lower()
     session.run.assert_not_called()
     embedder.embed.assert_not_called()
 
@@ -158,7 +161,7 @@ def neo4j_driver():
     driver.close()
 
 
-class _StubEmbedder:
+class _StubEmbedder(EmbeddingProvider):
     """Returns 4-dim zero vectors — sufficient for MERGE without a vector index."""
 
     def embed(self, texts: list[str]) -> list[list[float]]:

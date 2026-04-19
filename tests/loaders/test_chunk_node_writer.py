@@ -34,6 +34,7 @@ from graphrag_assistant.loaders.chunk_node_writer import (
     write_chunk_graph,
     write_chunk_nodes,
 )
+from graphrag_assistant.providers.base import EmbeddingProvider
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -370,7 +371,7 @@ def _count_rel(driver, rel_type: str) -> int:
         return rows[0]["cnt"]
 
 
-class _FixedEmbedder:
+class _FixedEmbedder(EmbeddingProvider):
     """Deterministic 4-dim embedding stub."""
 
     def embed(self, texts: list[str]) -> list[list[float]]:

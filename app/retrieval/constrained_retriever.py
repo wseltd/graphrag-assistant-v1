@@ -70,7 +70,7 @@ _QUERY_UNCONSTRAINED = (
 
 
 @dataclass
-class ChunkResult:
+class VectorChunkResult:
     """A single chunk returned by the vector retriever."""
 
     chunk_id: str
@@ -81,7 +81,7 @@ class ChunkResult:
 class ConstrainedRetrievalResult:
     """Result from retrieve_chunks, carrying retrieval_debug-compatible fields."""
 
-    chunks: list[ChunkResult]
+    chunks: list[VectorChunkResult]
     graph_constrained: bool
     retrieved_chunk_ids: list[str]
     vector_query_ms: float
@@ -152,7 +152,7 @@ def retrieve_chunks(
     elapsed_ms = (time.monotonic() - start) * 1000.0
 
     chunks = [
-        ChunkResult(chunk_id=row["chunk_id"], score=row["score"])
+        VectorChunkResult(chunk_id=row["chunk_id"], score=row["score"])
         for row in rows
     ]
     chunk_ids = [c.chunk_id for c in chunks]

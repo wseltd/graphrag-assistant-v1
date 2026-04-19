@@ -47,15 +47,19 @@ def test_load_jsonl_skips_blank_lines(tmp_path):
 
 
 def test_load_jsonl_raises_on_missing_file():
-    with pytest.raises(FileNotFoundError):
-        load_jsonl("/nonexistent/path/file.jsonl")
+    path = "/nonexistent/path/file.jsonl"
+    with pytest.raises(FileNotFoundError) as excinfo:
+        load_jsonl(path)
+    assert excinfo.value.filename == path
 
 
 def test_load_jsonl_raises_on_invalid_json(tmp_path):
     p = tmp_path / "bad.jsonl"
     p.write_text("not json\n", encoding="utf-8")
-    with pytest.raises(json.JSONDecodeError):
+    with pytest.raises(json.JSONDecodeError) as excinfo:
         load_jsonl(str(p))
+    assert excinfo.value.lineno == 1
+    assert "Expecting value" in str(excinfo.value)
 
 
 # --- load_benchmark_data ---
@@ -76,8 +80,12 @@ def test_load_benchmark_data_length_mismatch_raises(tmp_path):
     ap = tmp_path / "a.jsonl"
     _write_jsonl(qp, _make_queries(2))
     _write_jsonl(ap, _make_answers(3))
-    with pytest.raises(ValueError, match="length mismatch"):
+    with pytest.raises(ValueError) as excinfo:
         load_benchmark_data(str(qp), str(ap))
+    message = str(excinfo.value)
+    assert "length mismatch" in message
+    assert "2" in message
+    assert "3" in message
 
 
 def test_load_benchmark_data_missing_query_key_raises(tmp_path):
@@ -85,8 +93,11 @@ def test_load_benchmark_data_missing_query_key_raises(tmp_path):
     ap = tmp_path / "a.jsonl"
     _write_jsonl(qp, [{"query_id": "q0"}])  # missing 'query'
     _write_jsonl(ap, _make_answers(1))
-    with pytest.raises(ValueError, match="missing keys"):
+    with pytest.raises(ValueError) as excinfo:
         load_benchmark_data(str(qp), str(ap))
+    message = str(excinfo.value)
+    assert "missing keys" in message
+    assert "'query'" in message
 
 
 def test_load_benchmark_data_missing_answer_key_raises(tmp_path):
@@ -94,8 +105,11 @@ def test_load_benchmark_data_missing_answer_key_raises(tmp_path):
     ap = tmp_path / "a.jsonl"
     _write_jsonl(qp, _make_queries(1))
     _write_jsonl(ap, [{"query_id": "q0", "answer": "x"}])  # missing 'chunk_ids'
-    with pytest.raises(ValueError, match="missing keys"):
+    with pytest.raises(ValueError) as excinfo:
         load_benchmark_data(str(qp), str(ap))
+    message = str(excinfo.value)
+    assert "missing keys" in message
+    assert "'chunk_ids'" in message
 
 
 def test_load_benchmark_data_missing_query_id_in_query_raises(tmp_path):
@@ -103,8 +117,11 @@ def test_load_benchmark_data_missing_query_id_in_query_raises(tmp_path):
     ap = tmp_path / "a.jsonl"
     _write_jsonl(qp, [{"query": "what?"}])  # missing 'query_id'
     _write_jsonl(ap, _make_answers(1))
-    with pytest.raises(ValueError, match="missing keys"):
+    with pytest.raises(ValueError) as excinfo:
         load_benchmark_data(str(qp), str(ap))
+    message = str(excinfo.value)
+    assert "missing keys" in message
+    assert "'query_id'" in message
 
 
 def test_load_benchmark_data_missing_query_id_in_answer_raises(tmp_path):
@@ -112,8 +129,11 @@ def test_load_benchmark_data_missing_query_id_in_answer_raises(tmp_path):
     ap = tmp_path / "a.jsonl"
     _write_jsonl(qp, _make_queries(1))
     _write_jsonl(ap, [{"answer": "x", "chunk_ids": []}])  # missing 'query_id'
-    with pytest.raises(ValueError, match="missing keys"):
+    with pytest.raises(ValueError) as excinfo:
         load_benchmark_data(str(qp), str(ap))
+    message = str(excinfo.value)
+    assert "missing keys" in message
+    assert "'query_id'" in message
 
 
 def test_load_benchmark_data_single_entry(tmp_path):

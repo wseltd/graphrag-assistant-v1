@@ -11,6 +11,7 @@ within the range expected for a mock execution.
 from __future__ import annotations
 
 import inspect
+from typing import cast
 from unittest.mock import MagicMock
 
 from app.pipelines.plain_rag import _QUERY_VECTOR, PlainRagPipeline
@@ -96,6 +97,7 @@ def test_graph_evidence_is_empty_list() -> None:
 def test_text_citations_have_doc_id_field() -> None:
     pipeline, _, _, _ = _make_pipeline()
     result = pipeline.execute("Who supplies steel?")
+    assert len(result.text_citations) > 0
     for citation in result.text_citations:
         assert isinstance(citation.doc_id, str)
 
@@ -103,6 +105,7 @@ def test_text_citations_have_doc_id_field() -> None:
 def test_text_citations_have_chunk_id_field() -> None:
     pipeline, _, _, _ = _make_pipeline()
     result = pipeline.execute("Who supplies steel?")
+    assert len(result.text_citations) > 0
     for citation in result.text_citations:
         assert isinstance(citation.chunk_id, str)
 
@@ -110,6 +113,7 @@ def test_text_citations_have_chunk_id_field() -> None:
 def test_text_citations_have_quote_field() -> None:
     pipeline, _, _, _ = _make_pipeline()
     result = pipeline.execute("Who supplies steel?")
+    assert len(result.text_citations) > 0
     for citation in result.text_citations:
         assert isinstance(citation.quote, str)
 
@@ -117,7 +121,7 @@ def test_text_citations_have_quote_field() -> None:
 def test_text_citations_empty_when_no_chunks() -> None:
     pipeline, _, _, _ = _make_pipeline(rows=[])
     # Re-wire generation stub to return empty citations for empty chunk list
-    pipeline._generation_provider.generate.return_value = AnswerSchema(
+    cast(MagicMock, pipeline._generation_provider).generate.return_value = AnswerSchema(
         answer="No results.",
         graph_evidence=[],
         text_citations=[],
@@ -132,6 +136,8 @@ def test_text_citations_empty_when_no_chunks() -> None:
     )
     result = pipeline.execute("Who supplies steel?")
     assert isinstance(result.text_citations, list)
+    assert result.text_citations == []
+    assert result.retrieval_debug.chunk_ids == []
 
 
 # ---------------------------------------------------------------------------
@@ -143,6 +149,7 @@ def test_retrieval_debug_graph_query_is_none() -> None:
     pipeline, _, _, _ = _make_pipeline()
     result = pipeline.execute("Who supplies steel?")
     assert result.retrieval_debug.graph_query is None
+    assert result.mode == "plain_rag"
 
 
 def test_retrieval_debug_entity_matches_is_empty() -> None:
@@ -161,6 +168,9 @@ def test_retrieval_debug_chunk_ids_is_list() -> None:
     pipeline, _, _, _ = _make_pipeline()
     result = pipeline.execute("Who supplies steel?")
     assert isinstance(result.retrieval_debug.chunk_ids, list)
+    for chunk_id in result.retrieval_debug.chunk_ids:
+        assert isinstance(chunk_id, str)
+    assert result.retrieval_debug.chunk_ids == ["CL001_c0"]
 
 
 def test_retrieval_debug_chunk_ids_match_returned_chunks() -> None:
@@ -280,6 +290,7 @@ def test_timings_are_float_values() -> None:
         assert isinstance(result.retrieval_debug.timings[key], float), (
             f"{key} must be a float"
         )
+    assert result.mode == "plain_rag"
 
 
 def test_timings_are_non_negative() -> None:
@@ -320,6 +331,7 @@ def test_answer_schema_imported_from_shared_module() -> None:
     pipeline, _, _, _ = _make_pipeline()
     result = pipeline.execute("query")
     assert isinstance(result, SharedAnswerSchema)
+    assert result.mode == "plain_rag"
 
 
 # ---------------------------------------------------------------------------
@@ -350,6 +362,7 @@ def test_plain_rag_does_not_raise_when_contract_id_is_none() -> None:
     )
     result = pipeline.execute("What is the clause?")
     assert isinstance(result, AnswerSchema)
+    assert result.mode == "plain_rag"
 
 
 def test_plain_rag_doc_id_empty_string_when_contract_id_none() -> None:
@@ -374,6 +387,7 @@ def test_null_contract_id_does_not_raise() -> None:
     result = pipeline.execute("q")
     # Primary contract: no exception raised; assert gives governance a hook too
     assert isinstance(result, AnswerSchema)
+    assert result.mode == "plain_rag"
 
 
 def test_null_contract_id_produces_empty_doc_id_in_generation_call() -> None:

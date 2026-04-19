@@ -223,6 +223,7 @@ def test_retrieval_result_has_graph_constrained_field() -> None:
 
     assert isinstance(result, ConstrainedRetrievalResult)
     assert isinstance(result.graph_constrained, bool)
+    assert result.graph_constrained is True
 
 
 # ---------------------------------------------------------------------------

@@ -2,7 +2,7 @@
 then MERGEs DIRECTOR_OF, REGISTERED_AT, and SUPPLIES edges between already-loaded
 nodes in Neo4j.
 
-Public API:  load_relationships(driver) -> LoadResult
+Public API:  load_relationships(driver) -> EdgeLoadResult
 
 Design
 ------
@@ -55,7 +55,7 @@ class DataIntegrityError(Exception):
 
 
 @dataclass
-class LoadResult:
+class EdgeLoadResult:
     edges_created: int
     edges_merged: int
 
@@ -230,7 +230,7 @@ def _load_supplies(driver: Driver) -> tuple[int, int]:
 # ---------------------------------------------------------------------------
 
 
-def load_relationships(driver: Driver) -> LoadResult:
+def load_relationships(driver: Driver) -> EdgeLoadResult:
     """Load DIRECTOR_OF, REGISTERED_AT, and SUPPLIES edges from data/raw/ CSVs.
 
     All endpoint nodes must already exist (loaded by load_entities).
@@ -249,4 +249,4 @@ def load_relationships(driver: Driver) -> LoadResult:
         created, merged = loader(driver)
         total_created += created
         total_merged += merged
-    return LoadResult(edges_created=total_created, edges_merged=total_merged)
+    return EdgeLoadResult(edges_created=total_created, edges_merged=total_merged)

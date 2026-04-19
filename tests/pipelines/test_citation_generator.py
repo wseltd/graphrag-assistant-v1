@@ -184,7 +184,9 @@ class TestTextCitations:
 
 class TestReturnTypes:
     def test_returns_generation_result(self):
-        assert isinstance(generate_answer("q", [], []), GenerationResult)
+        result = generate_answer("q", [], [])
+        assert isinstance(result, GenerationResult)
+        assert result.text_citations == []
 
     def test_citations_are_citation_instances(self):
         result = generate_answer("q", [_chunk("c1", "text")], [])
@@ -193,6 +195,7 @@ class TestReturnTypes:
     def test_answer_is_string(self):
         result = generate_answer("q", [], [])
         assert isinstance(result.answer, str)
+        assert result.answer != ""
 
 
 # ---------------------------------------------------------------------------
