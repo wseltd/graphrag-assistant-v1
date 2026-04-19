@@ -39,8 +39,8 @@ from app.pipelines.entity_resolver import (
     resolve_entities,
 )
 from app.retrieval.constrained_retriever import (
-    VectorChunkResult,
     ConstrainedRetrievalResult,
+    VectorChunkResult,
     retrieve_chunks,
 )
 from app.retrieval.cypher_templates import lookup_facts

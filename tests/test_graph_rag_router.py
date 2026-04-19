@@ -7,9 +7,9 @@ Total: 16 tests.
 """
 from __future__ import annotations
 
-import httpx
 from unittest.mock import MagicMock, patch
 
+import httpx
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 

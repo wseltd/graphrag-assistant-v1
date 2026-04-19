@@ -22,6 +22,8 @@ import app.retrieval.graph_traverser_types as _mod
 from app.retrieval.graph_traverser_types import (
     CypherTemplate,
     TemplateKey,
+)
+from app.retrieval.graph_traverser_types import (
     TraversalFact as GraphFact,
 )
 
@@ -74,7 +76,8 @@ class TestGraphFactFields:
         assert isinstance(fact.rel_type, str)
         assert isinstance(fact.target_id, str)
         assert isinstance(fact.target_label, str)
-        assert all(getattr(fact, f) for f in ("source_id", "source_label", "rel_type", "target_id", "target_label"))
+        fields = ("source_id", "source_label", "rel_type", "target_id", "target_label")
+        assert all(getattr(fact, f) for f in fields)
 
     def test_different_relationship_types_stored(self) -> None:
         for rel in ("DIRECTOR_OF", "PARTY_TO", "SUPPLIES", "FROM_CONTRACT", "HAS_CLAUSE"):
